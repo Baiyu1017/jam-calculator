@@ -225,7 +225,7 @@ function render(){
  }).join("");
  $("thresholdAuto").innerHTML=thresholdRows(webMarket.filter(x=>x.name.includes("首次")||x.name.includes("後續")));
  $("thresholdManual").innerHTML=thresholdRows(webMarket.filter(x=>x.name.includes("手動")));
- $("thresholdAppSummary").innerHTML=`目前最低方案：<b>${bestApp.name}</b><br>果醬數：${Math.round(bestApp.credits).toLocaleString("en-US")} 醬<br>總價：NT$${bestApp.cost.toFixed(2)}<br>每醬成本：<b>${money(bestApp.unit)}</b>`;
+ $("thresholdAppSummary").innerHTML=`目前最低方案：<b>${bestApp.name}</b><br>果醬數：${Math.round(bestApp.credits).toLocaleString("en-US")} 醬<br>總價：NT$${bestApp.price.toFixed(2)}<br>每醬成本：<b>${money(bestApp.unit)}</b>`;
 }
 ["rate","fee","actualRate","member"].forEach(id=>$(id).addEventListener("input",render));
 ["appLocale","appTier"].forEach(id=>$(id).addEventListener("change",render));
