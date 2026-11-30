@@ -201,7 +201,7 @@ function render(){
  $("manualCurrencyNote").textContent=d.currency==="KRW"?`韓元價格先依參考匯率換算美元（1 KRW ≈ US$${KRW_TO_USD.toFixed(6)}），再依 USD/TWD ${v.rate.toFixed(4)} 與官網刷卡手續費 ${(v.fee*100).toFixed(2)}% 換算台幣成本。`:`美元計價；依市場匯率 ${v.rate.toFixed(4)} 及官網刷卡手續費 ${(v.fee*100).toFixed(2)}% 換算。`;
  $("manualTop3").innerHTML=manual.slice(0,3).map(card).join("");
  $("autoTop3").innerHTML=auto.slice(0,3).map(card).join("");
- $("appTop3").innerHTML=app.length?app.slice(0,3).map(card).join():'<div class="rank-item">此語言的 APP 方案資料尚未提供，暫不估算。</div>';
+ $("appTop3").innerHTML=app.length?app.slice(0,3).map(card).join(""):'<div class="rank-item">此語言的 APP 方案資料尚未提供，暫不估算。</div>';
  $("localeNote").textContent=`目前語言：${localeNames[idx]}。${d.memberNote||""} 會員額外福利提示不重複加進截圖顯示的果醬數。`;
  const fx=v.rate*(1+v.fee);
  const allManual=manualData.flatMap((md,i)=>md.prices.map((rawPrice,j)=>{
