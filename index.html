@@ -230,17 +230,68 @@ function render(){
 ["rate","fee","actualRate","member"].forEach(id=>$(id).addEventListener("input",render));
 ["appLocale","appTier"].forEach(id=>$(id).addEventListener("change",render));
 $("reset").addEventListener("click",()=>{$("rate").value="32.5";$("fee").value="1.5";$("actualRate").value="";$("member").value="0";$("status").textContent="已重設網頁版匯率與手續費。APP 固定台幣價格不受影響。";render()});
+async function fetchRateFrom(url, parser){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),10000);
+ try{
+  const response=await fetch(url,{cache:"no-store",signal:controller.signal});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();
+  const rate=parser(data);
+  if(!Number.isFinite(rate)||rate<=0)throw new Error("匯率資料格式不正確");
+  return {rate,data};
+ }finally{clearTimeout(timer)}
+}
+function saveRate(rate,source,updated){
+ try{
+  localStorage.setItem("jamCalculatorFx",JSON.stringify({
+   rate,source,updated:updated||new Date().toISOString()
+  }));
+ }catch(e){}
+}
+function loadSavedRate(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("jamCalculatorFx")||"null");
+  return saved&&Number.isFinite(Number(saved.rate))&&Number(saved.rate)>0?saved:null;
+ }catch(e){return null}
+}
 async function refreshRate(){
  $("status").textContent="正在取得最新 USD/TWD 匯率…";
- try{
-  const r=await fetch("https://open.er-api.com/v6/latest/USD",{cache:"no-store"});
-  if(!r.ok)throw new Error("匯率服務暫時無法連線");
-  const d=await r.json();const rate=d&&d.rates&&d.rates.TWD;
-  if(!rate)throw new Error("回傳資料沒有 TWD 匯率");
-  $("rate").value=Number(rate).toFixed(4);
-  $("status").textContent=`匯率已更新：1 USD = ${Number(rate).toFixed(4)} TWD（資料日期：${d.time_last_update_utc||"未提供"}）。`;
+ const providers=[
+  {
+   name:"ExchangeRate-API",
+   url:"https://open.er-api.com/v6/latest/USD",
+   parse:d=>d&&d.result==="success"&&d.rates&&Number(d.rates.TWD),
+   date:d=>d.time_last_update_utc||"未提供"
+  },
+  {
+   name:"Frankfurter",
+   url:"https://api.frankfurter.app/latest?from=USD&to=TWD",
+   parse:d=>d&&d.rates&&Number(d.rates.TWD),
+   date:d=>d.date||"未提供"
+  }
+ ];
+ let lastError=null;
+ for(const provider of providers){
+  try{
+   const result=await fetchRateFrom(provider.url,provider.parse);
+   const rate=result.rate;
+   const date=provider.date(result.data);
+   $("rate").value=rate.toFixed(4);
+   saveRate(rate,provider.name,date);
+   $("status").textContent=`匯率已更新：1 USD = ${rate.toFixed(4)} TWD（來源：${provider.name}；資料日期：${date}）。`;
+   render();
+   return;
+  }catch(error){lastError=error}
+ }
+ const saved=loadSavedRate();
+ if(saved){
+  $("rate").value=Number(saved.rate).toFixed(4);
+  $("status").textContent=`目前無法連線取得新匯率，已改用上次成功匯率：1 USD = ${Number(saved.rate).toFixed(4)} TWD（來源：${saved.source||"先前資料"}；日期：${saved.updated||"未知"}）。可手動修改。`;
   render();
- }catch(e){$("status").textContent="無法自動取得匯率："+e.message+"。請手動輸入目前匯率，仍可正常計算。"}
+ }else{
+  $("status").textContent="無法自動取得匯率："+(lastError&&lastError.message?lastError.message:"網路或匯率服務暫時無法連線")+"。目前保留預設匯率，妳仍可手動輸入。";
+ }
 }
 $("refresh").addEventListener("click",refreshRate);
 $("appLocale").innerHTML=appLocales.map((x,i)=>`<option value="${i}">${x.name}</option>`).join("");
