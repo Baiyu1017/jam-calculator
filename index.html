@@ -19,7 +19,7 @@ button.secondary{background:#e4f0f7;color:#46677d}
 .small{font-size:12px;color:#748894;margin-top:8px;line-height:1.55}
 .status{font-size:13px;margin-top:8px;color:#56806b}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:14px}
-.kpi{background:#f0f7fb;border-radius:11px;padding:12px} .kpi.recommend{background:#e8f5eb;border:1px solid #c9e6d0} .kpi.recommend b{color:#2f7548;font-weight:850} .kpi.recommend .small{color:#527d60;font-weight:650}.kpi b{display:block;font-size:21px;color:#456d87;margin-top:4px}
+.kpi{background:#f0f7fb;border-radius:11px;padding:12px}.buying-guide{border:2px solid #c9e6d0;background:linear-gradient(135deg,#f2fbf4,#fff);}.buying-guide.web{border-color:#cbdfea;background:linear-gradient(135deg,#f0f7fb,#fff)}.buying-guide.tie{border-color:#e8d9a8;background:linear-gradient(135deg,#fff9e9,#fff)}.verdict{font-size:clamp(23px,4vw,32px);font-weight:850;line-height:1.25;margin:4px 0 8px;color:#2f7548}.buying-guide.web .verdict{color:#456d87}.buying-guide.tie .verdict{color:#8b6a24}.comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.compare-card{background:#fff;border:1px solid #dce9ef;border-radius:12px;padding:13px;min-width:0}.compare-card strong{display:block;font-size:19px;color:#45677f;margin:5px 0}.compare-card .small{margin-top:4px}.saving-line{font-weight:750;margin-top:12px;color:#2f7548}@media(max-width:520px){.comparison-grid{grid-template-columns:1fr}} .kpi.recommend{background:#e8f5eb;border:1px solid #c9e6d0} .kpi.recommend b{color:#2f7548;font-weight:850} .kpi.recommend .small{color:#527d60;font-weight:650}.kpi b{display:block;font-size:21px;color:#456d87;margin-top:4px}
  .threshold-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .threshold-card{min-width:0}
 .threshold-card h3{font-size:15px;color:#52758d;margin:0 0 9px}
@@ -62,13 +62,26 @@ tr.best{background:#eaf6ee}tr.best td:last-child{font-weight:800;color:#3d8055}
 </div>
 </section>
 
-<section class="panel">
-<h2>推薦購買項目</h2>
-<div class="kpis">
- <div class="kpi recommend"><span class="small">網頁版｜推薦方案</span><b id="recommendWeb">—</b><span class="small" id="recommendWebDetail">依目前匯率計算</span></div>
- <div class="kpi recommend"><span class="small">APP 版｜推薦方案</span><b id="recommendApp">—</b><span class="small" id="recommendAppDetail">依目前匯率計算</span></div>
+<section class="panel buying-guide" id="buyingGuide">
+<h2>今天去哪裡儲值？</h2>
+<div class="verdict" id="buyingVerdict">正在比較官網與 APP…</div>
+<p class="sub" id="buyingReason" style="margin:0">依目前匯率、官網手續費與各語言 APP 價格，自動比較兩邊最低每醬成本。</p>
+<div class="comparison-grid">
+ <div class="compare-card">
+  <span class="small">官網最低成本方案</span>
+  <strong id="buyWebCost">—</strong>
+  <span id="buyWebPlan">—</span>
+  <div class="small" id="buyWebDetail">—</div>
+ </div>
+ <div class="compare-card">
+  <span class="small">APP 最低成本方案</span>
+  <strong id="buyAppCost">—</strong>
+  <span id="buyAppPlan">—</span>
+  <div class="small" id="buyAppDetail">—</div>
+ </div>
 </div>
-<p class="small">網頁版與 APP 版分開推薦，不混合排名。各自依目前設定的匯率與刷卡手續費，挑選該平台每醬成本最低的方案。</p>
+<div class="saving-line" id="buyingSaving">—</div>
+<p class="small">比較方式：各自挑選官網與 APP 所有方案中「每醬成本最低」的一筆。APP 以固定台幣計價，不套用匯率或官網刷卡手續費；官網則依目前匯率及手續費估算。</p>
 </section>
 
 <section class="panel">
@@ -190,10 +203,32 @@ function render(){
  const appBest=[...appLocales.flatMap(locale=>appPrices.map((price,i)=>({name:locale.name,price,credits:locale.values[i],unit:price/locale.values[i]})))].sort((a,b)=>a.unit-b.unit)[0];
  $("bestcost").textContent=money(webBest.unit);
  $("appBestCost").textContent=money(appBest.unit);
- $("recommendWeb").textContent=webBest.name.replace("官網","").trim();
- $("recommendWebDetail").textContent=`${webBest.credits.toLocaleString("en-US")} 醬｜總價 NT$${webBest.cost.toFixed(2)}｜${money(webBest.unit)}/醬`;
- $("recommendApp").textContent=appBest.name+"｜NT$"+appBest.price.toLocaleString("en-US");
- $("recommendAppDetail").textContent=`${appBest.credits.toLocaleString("en-US")} 醬｜固定台幣｜${money(appBest.unit)}/醬`;
+ const gap=Math.abs(webBest.unit-appBest.unit);
+ const cheaperPct=(Math.max(webBest.unit,appBest.unit)>0)
+   ? gap/Math.max(webBest.unit,appBest.unit)*100 : 0;
+ const guide=$("buyingGuide");
+ $("buyWebCost").textContent=money(webBest.unit)+"/醬";
+ $("buyWebPlan").textContent=webBest.name.replace("官網","").trim();
+ $("buyWebDetail").textContent=`${Math.round(webBest.credits).toLocaleString("en-US")} 果醬｜估算總價 NT$${webBest.cost.toFixed(2)}`;
+ $("buyAppCost").textContent=money(appBest.unit)+"/醬";
+ $("buyAppPlan").textContent=`${appBest.name}｜NT$${appBest.price.toLocaleString("en-US")}`;
+ $("buyAppDetail").textContent=`${appBest.credits.toLocaleString("en-US")} 果醬｜固定台幣`;
+ if(cheaperPct<0.5){
+   guide.className="panel buying-guide tie";
+   $("buyingVerdict").textContent="官網與 APP 價格差不多";
+   $("buyingReason").textContent=`兩邊最低每醬成本只差 ${money(gap)}，差距約 ${cheaperPct.toFixed(2)}%。`;
+   $("buyingSaving").textContent="可以依付款方便程度選擇，不必特地切換平台。";
+ }else if(appBest.unit<webBest.unit){
+   guide.className="panel buying-guide";
+   $("buyingVerdict").textContent="📱 建議去 APP 儲值";
+   $("buyingReason").textContent=`APP 的最低每醬成本比官網低 ${cheaperPct.toFixed(2)}%。`;
+   $("buyingSaving").textContent=`每 1 果醬約省 ${money(webBest.unit-appBest.unit)}；優先選擇上方 APP 推薦語言與方案。`;
+ }else{
+   guide.className="panel buying-guide web";
+   $("buyingVerdict").textContent="🌐 建議去官網儲值";
+   $("buyingReason").textContent=`官網的最低每醬成本比 APP 低 ${cheaperPct.toFixed(2)}%。`;
+   $("buyingSaving").textContent=`每 1 果醬約省 ${money(appBest.unit-webBest.unit)}；優先選擇上方官網推薦方案。`;
+ }
 
  const renderWebGroup=(items)=>items.map(x=>{
   const isBest=x.name===webBest.name;
