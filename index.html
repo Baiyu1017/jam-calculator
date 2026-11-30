@@ -49,14 +49,12 @@ tr.best{background:#eaf6ee}tr.best td:last-child{font-weight:800;color:#3d8055}
 <div class="controls">
  <div><label for="rate">市場 USD/TWD 匯率</label><input id="rate" type="number" min="0" step="0.0001" value="32.5"></div>
  <div><label for="fee">官網刷卡手續費（%）</label><input id="fee" type="number" min="0" step="0.1" value="1.5"></div>
- <div><label for="actualRate">信用卡實際 USD/TWD 匯率</label><input id="actualRate" type="number" min="0" step="0.0001" placeholder="輸入帳單或銀行實際匯率"></div>
- <div><label for="member">官網額外回饋（%）</label><input id="member" type="number" min="0" step="1" value="0"></div>
  <div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap">
   <button id="refresh">更新即時匯率</button><button class="secondary" id="reset">重設數值</button>
  </div>
 </div>
 <div class="status" id="status">尚未取得即時匯率；可先手動輸入匯率。</div>
-<div class="small">即時匯率採公開匯率資料作估算；實際信用卡入帳匯率、海外交易費及銀行計價日可能不同。你可以直接改匯率欄位，表格會立即重算。</div>
+<div class="small">即時匯率採公開匯率資料作估算，並依官網刷卡手續費計算；實際信用卡入帳金額仍可能因銀行計價日及海外交易費略有差異。你可以直接修改匯率或手續費，表格會立即重算。</div>
 <div class="kpis">
  <div class="kpi"><span class="small">市場估算匯率（含刷卡手續費）</span><b id="effective">—</b></div>
  <div class="kpi"><span class="small">網頁版最低每醬成本</span><b id="bestcost">—</b></div>
@@ -78,11 +76,11 @@ tr.best{background:#eaf6ee}tr.best td:last-child{font-weight:800;color:#3d8055}
 <div class="web-columns">
  <div class="web-column">
   <h3>手動儲值</h3>
-  <div class="tablewrap"><table><thead><tr><th>價格／果醬數</th><th>市場每醬</th><th>實際每醬</th></tr></thead><tbody id="webManualResults"></tbody></table></div>
+  <div class="tablewrap"><table><thead><tr><th>價格／果醬數</th><th>每醬成本（含手續費）</th></tr></thead><tbody id="webManualResults"></tbody></table></div>
  </div>
  <div class="web-column">
   <h3>自動儲值</h3><p class="small">首次儲值獎勵 2 倍適用中；果醬數＝基礎果醬＋獎勵果醬</p>
-  <div class="tablewrap"><table><thead><tr><th>價格／果醬數</th><th>市場每醬</th><th>實際每醬</th></tr></thead><tbody id="webAutoResults"></tbody></table></div>
+  <div class="tablewrap"><table><thead><tr><th>價格／果醬數</th><th>每醬成本（含手續費）</th></tr></thead><tbody id="webAutoResults"></tbody></table></div>
  </div>
 </div>
 <p class="small">網頁版分為手動儲值與自動儲值，左右並列；自動儲值採用你最新提供的官網截圖，首次自動儲值依「基礎果醬＋獎勵果醬」合計，並保留首次獎勵 2 倍提示。手機窄螢幕會自動上下排列。</p>
@@ -125,7 +123,7 @@ tr.best{background:#eaf6ee}tr.best td:last-child{font-weight:800;color:#3d8055}
 </div>
 <p class="note">APP 價格固定以新台幣計價，不參與匯率換算；此處只把各語言版本中最低的 APP 每醬成本當作固定比較基準，反推官網方案的匯率臨界點。調整匯率只會改變網頁版結果，不會改變 APP 成本。</p>
 </section>
-<p class="note">會員回饋計算基準：網頁手動方案依原始整理圖的果醬數；網頁自動方案依最新截圖將基礎果醬與獎勵果醬相加，首次自動另有「獎勵 2 倍適用」提示；APP 各語言方案採截圖顯示的含通用會員 +10% 總數。APP 固定台幣，不套用美元匯率或官網刷卡手續費。</p>
+<p class="note">果醬數量依你提供的官網及 APP 截圖資料計算，不再額外套用官網回饋。APP 固定台幣，不套用美元匯率或官網刷卡手續費。</p>
 </div>
 <script>
 const official=[
@@ -172,12 +170,12 @@ const appLocales=[
 ];
 const $=id=>document.getElementById(id);
 const money=n=>"NT$"+n.toFixed(4);
-function values(){return {rate:Math.max(0,Number($("rate").value)||0),fee:(Number($("fee").value)||0)/100,actualRate:Math.max(0,Number($("actualRate").value)||0),member:(Number($("member").value)||0)/100}}
+function values(){return {rate:Math.max(0,Number($("rate").value)||0),fee:(Number($("fee").value)||0)/100}}
 function calc(p,v,mode="market"){
  const isOfficial=p[3]==="官網";
- const fx=mode==="actual"&&v.actualRate>0?v.actualRate:v.rate*(1+v.fee);
+ const fx=v.rate*(1+v.fee);
  const cost=isOfficial?p[1]*fx:p[1];
- const credits=p[2]*(isOfficial?1+v.member:1);
+ const credits=p[2];
  return {name:p[0],cost,credits,unit:cost/credits,price:p[1],type:p[3]};
 }
 function render(){
@@ -187,8 +185,6 @@ function render(){
  const selectedLocale=appLocales[localeIndex]||appLocales[0];
  const selectedApp=appPrices.map((price,i)=>({price,credits:selectedLocale.values[i],base:Math.round(selectedLocale.values[i]/1.1),bonus:selectedLocale.values[i]-Math.round(selectedLocale.values[i]/1.1),unit:price/selectedLocale.values[i]}));
  const allLocaleRows=appLocales.map(locale=>({name:locale.name,credits:locale.values[appPrices.indexOf(Number($("appTier").value))],price:Number($("appTier").value)})).sort((a,b)=>b.credits-a.credits);
- const hasActual=v.actualRate>0;
- const webActual=official.map(p=>calc(p,v,"actual")).sort((a,b)=>a.unit-b.unit);
  $("effective").textContent=(v.rate*(1+v.fee)).toFixed(4)+" TWD/USD";
  const webBest=webMarket[0];
  const appBest=[...appLocales.flatMap(locale=>appPrices.map((price,i)=>({name:locale.name,price,credits:locale.values[i],unit:price/locale.values[i]})))].sort((a,b)=>a.unit-b.unit)[0];
@@ -200,9 +196,8 @@ function render(){
  $("recommendAppDetail").textContent=`${appBest.credits.toLocaleString("en-US")} 醬｜固定台幣｜${money(appBest.unit)}/醬`;
 
  const renderWebGroup=(items)=>items.map(x=>{
-  const a=calc(official.find(p=>p[0]===x.name),v,"actual");
   const isBest=x.name===webBest.name;
-  return `<tr class="${isBest?'best':''}"><td>US$${x.price.toFixed(2)}<br><span class="small">${Math.round(x.credits).toLocaleString("en-US")} 醬</span>${isBest?'<br><span class="pill">推薦</span>':''}</td><td>${money(x.unit)}</td><td>${hasActual?money(a.unit):"—"}</td></tr>`;
+  return `<tr class="${isBest?'best':''}"><td>US$${x.price.toFixed(2)}<br><span class="small">${Math.round(x.credits).toLocaleString("en-US")} 醬</span>${isBest?'<br><span class="pill">推薦</span>':''}</td><td>${money(x.unit)}</td></tr>`;
  }).join("");
  $("webManualResults").innerHTML=renderWebGroup(webMarket.filter(x=>x.name.includes("手動")));
  $("webAutoResults").innerHTML=renderWebGroup(webMarket.filter(x=>x.name.includes("首次")||x.name.includes("後續")));
@@ -227,9 +222,9 @@ function render(){
  $("thresholdManual").innerHTML=thresholdRows(webMarket.filter(x=>x.name.includes("手動")));
  $("thresholdAppSummary").innerHTML=`目前最低方案：<b>${bestApp.name}</b><br>果醬數：${Math.round(bestApp.credits).toLocaleString("en-US")} 醬<br>總價：NT$${bestApp.price.toFixed(2)}<br>每醬成本：<b>${money(bestApp.unit)}</b>`;
 }
-["rate","fee","actualRate","member"].forEach(id=>$(id).addEventListener("input",render));
+["rate","fee"].forEach(id=>$(id).addEventListener("input",render));
 ["appLocale","appTier"].forEach(id=>$(id).addEventListener("change",render));
-$("reset").addEventListener("click",()=>{$("rate").value="32.5";$("fee").value="1.5";$("actualRate").value="";$("member").value="0";$("status").textContent="已重設網頁版匯率與手續費。APP 固定台幣價格不受影響。";render()});
+$("reset").addEventListener("click",()=>{$("rate").value="32.5";$("fee").value="1.5";$("status").textContent="已重設網頁版匯率與手續費。APP 固定台幣價格不受影響。";render()});
 async function fetchRateFrom(url, parser){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),10000);
