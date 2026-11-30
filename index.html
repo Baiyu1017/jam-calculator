@@ -48,7 +48,7 @@ tr.best{background:#eaf6ee}tr.best td:last-child{font-weight:800;color:#3d8055}
 .recommend-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .recommend-section{border:1px solid #dce9ef;border-radius:13px;padding:14px;min-width:0}
 .recommend-section h3{color:#52758d;margin:0 0 6px;font-size:17px}
-.rank-list{display:grid;gap:9px}
+.rank-list{display:grid;gap:9px}.recommend-section h4{margin:12px 0 7px;color:#52758d;font-size:14px}
 .rank-item{border:1px solid #e0e9ed;border-radius:10px;padding:11px;background:#fff}
 .rank-item.best{background:#eaf6ee;border-color:#c9e5d1}
 .rank-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:750}
@@ -77,11 +77,12 @@ tr.best{background:#eaf6ee}tr.best td:last-child{font-weight:800;color:#3d8055}
 
 <section class="panel">
 <h2>建議儲值方式</h2>
-<p class="small">以下三項推薦各自比較所有可換算的語言方案，不受下方語言選單影響；匯率與官網手續費變動時會自動更新。</p>
+<p class="small">以下四項推薦各自比較所有可換算的語言／方案，不受下方語言選單影響；匯率與官網手續費變動時會自動更新。</p>
 <div class="comparison-grid">
- <div class="compare-card"><span class="small">🌐 網頁手動儲值建議</span><b id="guideManualCost">—</b><span id="guideManualDetail" class="small">—</span></div>
- <div class="compare-card"><span class="small">🔄 網頁自動儲值建議</span><b id="guideAutoCost">—</b><span id="guideAutoDetail" class="small">—</span></div>
- <div class="compare-card"><span class="small">📱 APP 儲值建議</span><b id="guideAppCost">—</b><span id="guideAppDetail" class="small">—</span></div>
+ <div class="compare-card"><span class="small">🌐 網頁手動儲值</span><b id="guideManualCost">—</b><span id="guideManualDetail" class="small">—</span></div>
+ <div class="compare-card"><span class="small">🔄 網頁自動｜首次儲值</span><b id="guideAutoFirstCost">—</b><span id="guideAutoFirstDetail" class="small">—</span></div>
+ <div class="compare-card"><span class="small">🔄 網頁自動｜非首次儲值</span><b id="guideAutoRepeatCost">—</b><span id="guideAutoRepeatDetail" class="small">—</span></div>
+ <div class="compare-card"><span class="small">📱 APP 儲值</span><b id="guideAppCost">—</b><span id="guideAppDetail" class="small">—</span></div>
 </div>
 <p class="saving-line" id="guideVerdict"></p>
 </section>
@@ -104,8 +105,11 @@ tr.best{background:#eaf6ee}tr.best td:last-child{font-weight:800;color:#3d8055}
  </div>
  <div class="recommend-section">
   <h3>🔄 自動網頁儲值</h3>
-  <p class="small">所有語言共用相同方案；首次與後續續儲分開排名。</p>
-  <div id="autoTop3" class="rank-list"></div>
+  <p class="small">所有語言共用相同方案；首次與非首次分開排名。</p>
+  <h4>首次儲值｜2 倍獎勵</h4>
+  <div id="autoFirstTop3" class="rank-list"></div>
+  <h4>非首次儲值｜一般獎勵</h4>
+  <div id="autoRepeatTop3" class="rank-list"></div>
  </div>
  <div class="recommend-section">
   <h3>📱 APP 儲值</h3>
@@ -121,7 +125,7 @@ tr.best{background:#eaf6ee}tr.best td:last-child{font-weight:800;color:#3d8055}
 <script>
 const $=id=>document.getElementById(id);
 const money=n=>"NT$"+n.toFixed(4);
-const localeNames=["한국어","日本語","English","繁體中文","简体中文","ภาษาไทย","Español","Bahasa Indonesia","Português","Tiếng Việt","Français","Deutsch","Italiano","Türkçe","हिंदी","Русский"];
+const localeNames=["한국어","日本語","English","繁體中文","简体中文","ภาษาไทย","Español","Bahasa Indonesia","Português","Tiếng Việt","Français","Deutsch","Italiano","Türkçe","हिंदी"];
 const KRW_TO_USD=0.000752; // 2026-11-30 indicative mid-market reference rate
 const manualData=[
  {currency:"KRW",prices:[3300,5500,6600,9900,12900,17000,27900,37000,49900,79900,99000],base:[300,508,612,927,1220,1623,2689,3599,4899,7917,9900],bonus:[45,76,91,139,183,243,403,539,734,1187,1485]},
@@ -174,7 +178,6 @@ const appLocaleData=[
  {name:"Italiano",values:[330,558,673,1342,5388,10890]},
  {name:"Türkçe",values:[330,558,673,1342,5388,10890]},
  {name:"हिंदी",values:[330,558,673,1342,5388,10890]},
- {name:"Русский",values:null}
 ];
 const appLocaleMap=Object.fromEntries(appLocaleData.map(x=>[x.name,x]));
 const appLocaleAliases={"ภาษาไทย":"ไทย","हिंदी":"हिन्दी"};
@@ -193,16 +196,18 @@ function manualPlans(index,v){
 function autoRank(v){const fx=v.rate*(1+v.fee);return autoPlans.map(x=>({...x,unit:x.price*fx/x.credits,currency:"USD"})).sort((a,b)=>a.unit-b.unit)}
 function appRank(index){const d=appLocales[index];if(!d.values)return [];return appPrices.map((price,i)=>({name:"NT$"+price.toLocaleString("en-US"),price,credits:d.values[i],unit:price/d.values[i],currency:"TWD",kind:"APP"})).sort((a,b)=>a.unit-b.unit)}
 function fmtMoney(x){return x.currency==="KRW"?"₩"+x.price.toLocaleString("en-US"):"US$"+x.price.toFixed(2)}
-function card(x,i,web=true){const cost=x.currency==="KRW"?"成本暫不換算（韓元）":money(x.unit)+"/醬";return `<div class="rank-item ${i===0?"best":""}"><div class="rank-head"><span>${i+1}. ${x.name}</span>${i===0?'<span class="rank-badge">最低成本</span>':""}</div><div class="rank-cost">${cost}</div><div class="rank-meta">${x.credits.toLocaleString("en-US")} 果醬${x.base?`（基本 ${x.base.toLocaleString("en-US")}＋獎勵 ${x.bonus.toLocaleString("en-US")}）`:""}${x.kind?`｜${x.kind}`:""}</div></div>`}
+function card(x,i,web=true){const cost=x.currency==="KRW"?"成本暫不換算（韓元）":money(x.unit)+"/醬";return `<div class="rank-item ${i===0?"best":""}"><div class="rank-head"><span>${i+1}. ${x.name}</span>${i===0?'<span class="rank-badge">最低成本</span>':""}</div><div class="rank-cost">${cost}</div><div class="rank-meta">${x.credits.toLocaleString("en-US")} 果醬${x.base?`（基本 ${x.base.toLocaleString("en-US")}＋獎勵 ${x.bonus.toLocaleString("en-US")}）`:""}${x.kind?`｜${x.kind}${x.kind==="APP"?"（含通用會員10%）":""}`:""}</div></div>`}
 function render(){
  const v=values(),idx=Number($("localeSelect").value||0),d=manualData[idx];
  const manual=manualPlans(idx,v).sort((a,b)=>a.unit-b.unit);
- const auto=autoRank(v),app=appRank(idx);
+ const auto=autoRank(v),autoFirst=auto.filter(x=>x.kind==="首次自動"),autoRepeat=auto.filter(x=>x.kind==="後續自動"),app=appRank(idx);
  $("manualCurrencyNote").textContent=d.currency==="KRW"?`韓元價格先依參考匯率換算美元（1 KRW ≈ US$${KRW_TO_USD.toFixed(6)}），再依 USD/TWD ${v.rate.toFixed(4)} 與官網刷卡手續費 ${(v.fee*100).toFixed(2)}% 換算台幣成本。`:`美元計價；依市場匯率 ${v.rate.toFixed(4)} 及官網刷卡手續費 ${(v.fee*100).toFixed(2)}% 換算。`;
  $("manualTop3").innerHTML=manual.slice(0,3).map(card).join("");
- $("autoTop3").innerHTML=auto.slice(0,3).map(card).join("");
+ $("autoFirstTop3").innerHTML=autoFirst.slice(0,3).map(card).join("");
+ $("autoRepeatTop3").innerHTML=autoRepeat.slice(0,3).map(card).join("");
  $("appTop3").innerHTML=app.length?app.slice(0,3).map(card).join(""):'<div class="rank-item">此語言的 APP 方案資料尚未提供，暫不估算。</div>';
  $("localeNote").textContent=`目前語言：${localeNames[idx]}。${d.memberNote||""} 會員額外福利提示不重複加進截圖顯示的果醬數。`;
+
  const fx=v.rate*(1+v.fee);
  const allManual=manualData.flatMap((md,i)=>md.prices.map((rawPrice,j)=>{
    const price=md.currency==="KRW"?rawPrice*KRW_TO_USD:rawPrice;
@@ -210,23 +215,28 @@ function render(){
      price,credits:md.base[j]+md.bonus[j],unit:price*fx/(md.base[j]+md.bonus[j]),currency:"USD",locale:localeNames[i]};
  }));
  const bestManual=allManual.sort((a,b)=>a.unit-b.unit)[0];
- const bestAuto=auto[0];
+ const bestAutoFirst=autoFirst.sort((a,b)=>a.unit-b.unit)[0];
+ const bestAutoRepeat=autoRepeat.sort((a,b)=>a.unit-b.unit)[0];
  const allApps=appLocales.flatMap(al=>al.values?appPrices.map((price,j)=>({
    name:"NT$"+price.toLocaleString("en-US"),price,credits:al.values[j],
    unit:price/al.values[j],currency:"TWD",locale:al.name
  })):[]);
  const bestApp=allApps.sort((a,b)=>a.unit-b.unit)[0];
- const bestWebsite=[...allManual,...auto].sort((a,b)=>a.unit-b.unit)[0];
  $("guideManualCost").textContent=bestManual?money(bestManual.unit)+"/醬":"—";
  $("guideManualDetail").textContent=bestManual?`${bestManual.locale}｜${bestManual.name}｜${bestManual.credits.toLocaleString("en-US")} 果醬`:"—";
- $("guideAutoCost").textContent=bestAuto?money(bestAuto.unit)+"/醬":"—";
- $("guideAutoDetail").textContent=bestAuto?`${bestAuto.name}｜${bestAuto.credits.toLocaleString("en-US")} 果醬`:"—";
+ $("guideAutoFirstCost").textContent=bestAutoFirst?money(bestAutoFirst.unit)+"/醬":"—";
+ $("guideAutoFirstDetail").textContent=bestAutoFirst?`${bestAutoFirst.name}｜${bestAutoFirst.credits.toLocaleString("en-US")} 果醬`:"—";
+ $("guideAutoRepeatCost").textContent=bestAutoRepeat?money(bestAutoRepeat.unit)+"/醬":"—";
+ $("guideAutoRepeatDetail").textContent=bestAutoRepeat?`${bestAutoRepeat.name}｜${bestAutoRepeat.credits.toLocaleString("en-US")} 果醬`:"—";
  $("guideAppCost").textContent=bestApp?money(bestApp.unit)+"/醬":"—";
  $("guideAppDetail").textContent=bestApp?`${bestApp.locale}｜${bestApp.name}｜${bestApp.credits.toLocaleString("en-US")} 果醬`:"—";
- if(bestManual&&bestAuto&&bestApp){
-   const winner=[{name:"網頁手動",unit:bestManual.unit,locale:bestManual.locale,plan:bestManual.name},
-                 {name:"網頁自動",unit:bestAuto.unit,locale:"共通方案",plan:bestAuto.name},
-                 {name:"APP",unit:bestApp.unit,locale:bestApp.locale,plan:bestApp.name}].sort((a,b)=>a.unit-b.unit)[0];
+ if(bestManual&&bestAutoFirst&&bestAutoRepeat&&bestApp){
+   const winner=[
+    {name:"網頁手動",unit:bestManual.unit,locale:bestManual.locale,plan:bestManual.name},
+    {name:"網頁自動首儲",unit:bestAutoFirst.unit,locale:"共通方案",plan:bestAutoFirst.name},
+    {name:"網頁自動非首儲",unit:bestAutoRepeat.unit,locale:"共通方案",plan:bestAutoRepeat.name},
+    {name:"APP",unit:bestApp.unit,locale:bestApp.locale,plan:bestApp.name}
+   ].sort((a,b)=>a.unit-b.unit)[0];
    $("guideVerdict").textContent=`目前最低每醬成本：${winner.name}｜${winner.locale}｜${winner.plan}。`;
  } else $("guideVerdict").textContent="部分語言的 APP 資料尚未提供，總覽會以已提供的語言資料比較。";
 }
