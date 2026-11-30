@@ -19,7 +19,7 @@ button.secondary{background:#e4f0f7;color:#46677d}
 .small{font-size:12px;color:#748894;margin-top:8px;line-height:1.55}
 .status{font-size:13px;margin-top:8px;color:#56806b}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:14px}
-.kpi{background:#f0f7fb;border-radius:11px;padding:12px}.buying-guide{border:2px solid #c9e6d0;background:linear-gradient(135deg,#f2fbf4,#fff);}.buying-guide.web{border-color:#cbdfea;background:linear-gradient(135deg,#f0f7fb,#fff)}.buying-guide.tie{border-color:#e8d9a8;background:linear-gradient(135deg,#fff9e9,#fff)}.verdict{font-size:clamp(23px,4vw,32px);font-weight:850;line-height:1.25;margin:4px 0 8px;color:#2f7548}.buying-guide.web .verdict{color:#456d87}.buying-guide.tie .verdict{color:#8b6a24}.comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.compare-card{background:#fff;border:1px solid #dce9ef;border-radius:12px;padding:13px;min-width:0}.compare-card strong{display:block;font-size:19px;color:#45677f;margin:5px 0}.compare-card .small{margin-top:4px}.saving-line{font-weight:750;margin-top:12px;color:#2f7548}@media(max-width:520px){.comparison-grid{grid-template-columns:1fr}} .kpi.recommend{background:#e8f5eb;border:1px solid #c9e6d0} .kpi.recommend b{color:#2f7548;font-weight:850} .kpi.recommend .small{color:#527d60;font-weight:650}.kpi b{display:block;font-size:21px;color:#456d87;margin-top:4px}
+.kpi{background:#f0f7fb;border-radius:11px;padding:12px} .kpi.recommend{background:#e8f5eb;border:1px solid #c9e6d0} .kpi.recommend b{color:#2f7548;font-weight:850} .kpi.recommend .small{color:#527d60;font-weight:650}.kpi b{display:block;font-size:21px;color:#456d87;margin-top:4px}
  .threshold-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .threshold-card{min-width:0}
 .threshold-card h3{font-size:15px;color:#52758d;margin:0 0 9px}
@@ -38,6 +38,24 @@ tr.best{background:#eaf6ee}tr.best td:last-child{font-weight:800;color:#3d8055}
 .pill{display:inline-block;border-radius:99px;background:#f1e7e8;padding:3px 8px;font-size:11px;color:#52758d}
 .note{font-size:13px;line-height:1.65;color:#6d808c}
 @media(max-width:600px){body{padding:18px 10px}.panel{padding:14px}th,td{padding:8px 7px;font-size:12px}}
+
+.buying-guide{background:#f5fafc;border:1px solid #d8e8f0;border-radius:14px;padding:18px}
+.verdict{font-size:24px;font-weight:800;color:#456d86;margin-bottom:6px}
+.comparison-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.compare-card{background:#fff;border:1px solid #dce9ef;border-radius:12px;padding:14px;display:grid;gap:6px}
+.compare-card b{font-size:24px;color:#456d86}
+.saving-line{font-weight:750;color:#32794f;font-size:17px}
+.recommend-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.recommend-section{border:1px solid #dce9ef;border-radius:13px;padding:14px;min-width:0}
+.recommend-section h3{color:#52758d;margin:0 0 6px;font-size:17px}
+.rank-list{display:grid;gap:9px}
+.rank-item{border:1px solid #e0e9ed;border-radius:10px;padding:11px;background:#fff}
+.rank-item.best{background:#eaf6ee;border-color:#c9e5d1}
+.rank-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:750}
+.rank-cost{font-size:17px;color:#456d86;font-weight:800;margin-top:5px}
+.rank-meta{font-size:12px;color:#718694;margin-top:3px;line-height:1.5}
+.rank-badge{font-size:11px;color:#34794e;font-weight:800}
+@media(max-width:800px){.recommend-grid{grid-template-columns:1fr}.comparison-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body><div class="wrap">
@@ -55,122 +73,98 @@ tr.best{background:#eaf6ee}tr.best td:last-child{font-weight:800;color:#3d8055}
 </div>
 <div class="status" id="status">尚未取得即時匯率；可先手動輸入匯率。</div>
 <div class="small">即時匯率採公開匯率資料作估算，並依官網刷卡手續費計算；實際信用卡入帳金額仍可能因銀行計價日及海外交易費略有差異。你可以直接修改匯率或手續費，表格會立即重算。</div>
-<div class="kpis">
- <div class="kpi"><span class="small">市場估算匯率（含刷卡手續費）</span><b id="effective">—</b></div>
- <div class="kpi"><span class="small">網頁版最低每醬成本</span><b id="bestcost">—</b></div>
- <div class="kpi"><span class="small">APP 固定台幣最低每醬成本</span><b id="appBestCost">—</b></div>
-</div>
 </section>
 
-<section class="panel buying-guide" id="buyingGuide">
-<h2>今天去哪裡儲值？</h2>
-<div class="verdict" id="buyingVerdict">正在比較官網與 APP…</div>
-<p class="sub" id="buyingReason" style="margin:0">依目前匯率、官網手續費與各語言 APP 價格，自動比較兩邊最低每醬成本。</p>
+<section class="panel">
+<h2>建議儲值方式</h2>
+<p class="small">以下三項推薦各自比較所有可換算的語言方案，不受下方語言選單影響；匯率與官網手續費變動時會自動更新。</p>
 <div class="comparison-grid">
- <div class="compare-card">
-  <span class="small">官網最低成本方案</span>
-  <strong id="buyWebCost">—</strong>
-  <span id="buyWebPlan">—</span>
-  <div class="small" id="buyWebDetail">—</div>
- </div>
- <div class="compare-card">
-  <span class="small">APP 最低成本方案</span>
-  <strong id="buyAppCost">—</strong>
-  <span id="buyAppPlan">—</span>
-  <div class="small" id="buyAppDetail">—</div>
- </div>
+ <div class="compare-card"><span class="small">🌐 網頁手動儲值建議</span><b id="guideManualCost">—</b><span id="guideManualDetail" class="small">—</span></div>
+ <div class="compare-card"><span class="small">🔄 網頁自動儲值建議</span><b id="guideAutoCost">—</b><span id="guideAutoDetail" class="small">—</span></div>
+ <div class="compare-card"><span class="small">📱 APP 儲值建議</span><b id="guideAppCost">—</b><span id="guideAppDetail" class="small">—</span></div>
 </div>
-<div class="saving-line" id="buyingSaving">—</div>
-<p class="small">比較方式：各自挑選官網與 APP 所有方案中「每醬成本最低」的一筆。APP 以固定台幣計價，不套用匯率或官網刷卡手續費；官網則依目前匯率及手續費估算。</p>
+<p class="saving-line" id="guideVerdict"></p>
 </section>
 
 <section class="panel">
-<h2>網頁版｜官網儲值方案</h2>
-<div class="web-columns">
- <div class="web-column">
-  <h3>手動儲值</h3>
-  <div class="tablewrap"><table><thead><tr><th>價格／果醬數</th><th>每醬成本（含手續費）</th></tr></thead><tbody id="webManualResults"></tbody></table></div>
- </div>
- <div class="web-column">
-  <h3>自動儲值</h3><p class="small">首次儲值獎勵 2 倍適用中；果醬數＝基礎果醬＋獎勵果醬</p>
-  <div class="tablewrap"><table><thead><tr><th>價格／果醬數</th><th>每醬成本（含手續費）</th></tr></thead><tbody id="webAutoResults"></tbody></table></div>
- </div>
+<h2>選擇語言</h2>
+<div class="controls">
+ <div><label for="localeSelect">選擇要查看的語言（同步更新下方三種儲值方案）</label><select id="localeSelect"></select></div>
 </div>
-<p class="small">網頁版分為手動儲值與自動儲值，左右並列；自動儲值採用你最新提供的官網截圖，首次自動儲值依「基礎果醬＋獎勵果醬」合計，並保留首次獎勵 2 倍提示。手機窄螢幕會自動上下排列。</p>
+<div class="small" id="localeNote">每種語言會分別顯示手動網頁、自動網頁及 APP 儲值的推薦前三名。</div>
 </section>
 
 <section class="panel">
-<h2>APP 版｜語言切換比較（固定台幣，不受匯率影響）</h2>
-<div class="controls app-controls">
- <div><label for="appLocale">選擇 APP 語言版本</label><select id="appLocale"></select></div>
- <div><label for="appTier">跨語言比較儲值金額</label><select id="appTier"><option value="1090">NT$1,090</option><option value="300">NT$300</option><option value="79">NT$79</option><option value="130">NT$130</option><option value="155">NT$155</option><option value="2350">NT$2,350</option></select></div>
+<h2>儲值推薦前三名</h2>
+<div class="recommend-grid">
+ <div class="recommend-section">
+  <h3>🌐 手動網頁儲值</h3>
+  <p class="small" id="manualCurrencyNote">美元計價，依匯率及官網手續費換算。</p>
+  <div id="manualTop3" class="rank-list"></div>
+ </div>
+ <div class="recommend-section">
+  <h3>🔄 自動網頁儲值</h3>
+  <p class="small">所有語言共用相同方案；首次與後續續儲分開排名。</p>
+  <div id="autoTop3" class="rank-list"></div>
+ </div>
+ <div class="recommend-section">
+  <h3>📱 APP 儲值</h3>
+  <p class="small">固定台幣價格，不套用匯率或官網刷卡手續費。</p>
+  <div id="appTop3" class="rank-list"></div>
+ </div>
 </div>
-<div class="kpis">
- <div class="kpi"><span class="small">目前選擇的語言</span><b id="appLocaleName">—</b></div>
- <div class="kpi"><span class="small">此語言最低每醬成本</span><b id="appLocaleBest">—</b></div>
- <div class="kpi recommend"><span class="small">相同金額最多果醬</span><b id="appTierBest">—</b><span class="small" id="appTierBestDetail">跨語言比較</span></div>
-</div>
-<h3 class="subheading">目前語言｜完整方案成本</h3>
-<div class="tablewrap"><table><thead><tr><th>付款金額</th><th>果醬總數（含 +10%）</th><th>基礎果醬</th><th>會員贈送</th><th>每醬成本</th></tr></thead><tbody id="appResults"></tbody></table></div>
-<h3 class="subheading">相同付款金額｜不同語言比較</h3>
-<div class="tablewrap"><table><thead><tr><th>語言版本</th><th>付款金額</th><th>果醬總數（含 +10%）</th><th>每醬成本</th></tr></thead><tbody id="appLocaleCompare"></tbody></table></div>
-<p class="small">APP 價格直接以截圖中的新台幣金額計算，不套用美元匯率或官網刷卡手續費。果醬總數採截圖顯示的含通用會員 +10% 數字；基礎數與贈送數僅作拆解參考，計算成本以總數為準。</p>
 </section>
 
-<section class="panel">
-<h2>匯率臨界點｜什麼時候 App 比官網划算？</h2>
-<div class="threshold-grid">
- <div class="threshold-card">
-  <h3>網頁自動儲值</h3>
-  <div class="tablewrap"><table><thead><tr><th>官網方案</th><th>臨界匯率</th></tr></thead><tbody id="thresholdAuto"></tbody></table></div>
- </div>
- <div class="threshold-card">
-  <h3>網頁手動儲值</h3>
-  <div class="tablewrap"><table><thead><tr><th>官網方案</th><th>臨界匯率</th></tr></thead><tbody id="thresholdManual"></tbody></table></div>
- </div>
- <div class="threshold-card">
-  <h3>APP 版</h3>
-  <div class="threshold-app-note">以目前 APP 最低每醬成本作為比較基準，分別顯示網頁方案需要低於的匯率門檻。</div>
-  <div class="small" id="thresholdAppSummary">—</div>
- </div>
-</div>
-<p class="note">APP 價格固定以新台幣計價，不參與匯率換算；此處只把各語言版本中最低的 APP 每醬成本當作固定比較基準，反推官網方案的匯率臨界點。調整匯率只會改變網頁版結果，不會改變 APP 成本。</p>
-</section>
-<p class="note">果醬數量依你提供的官網及 APP 截圖資料計算，不再額外套用官網回饋。APP 固定台幣，不套用美元匯率或官網刷卡手續費。</p>
+
+<p class="note"><strong>計算與價格備註：</strong>本計算器所列果醬數量及每醬成本，皆以具備通用會員資格的方案資料作為計算基準。網站顯示金額與成本為依目前方案、匯率及官網刷卡手續費估算，僅供比較參考；實際儲值價格、果醬數量及付款金額，請以 7755 官方網站／APP 結帳頁面顯示為準。官方方案、優惠、匯率或價格如有異動，計算結果也會有所不同，請於付款前再次確認。</p>
 </div>
 <script>
-const official=[
-["官網手動 US$6.99",6.99,1066,"官網"],
-["官網手動 US$9.99",9.99,1518,"官網"],
-["官網首次自動 US$9.99",9.99,1682,"官網"],
-["官網後續自動 US$9.99",9.99,1611,"官網"],
-["官網手動 US$11.99",11.99,1866,"官網"],
-["官網首次自動 US$11.99",11.99,2042,"官網"],
-["官網後續自動 US$11.99",11.99,1956,"官網"],
-["官網手動 US$19.99",19.99,3094,"官網"],
-["官網首次自動 US$19.99",19.99,3422,"官網"],
-["官網後續自動 US$19.99",19.99,3279,"官網"],
-["官網手動 US$24.99",24.99,4187,"官網"],
-["官網首次自動 US$24.99",24.99,4456,"官網"],
-["官網後續自動 US$24.99",24.99,4236,"官網"],
-["官網手動 US$34.99",34.99,5633,"官網"],
-["官網首次自動 US$34.99",34.99,6388,"官網"],
-["官網後續自動 US$34.99",34.99,6027,"官網"],
-["官網手動 US$59.99",59.99,9104,"官網"],
-["官網首次自動 US$59.99",59.99,11216,"官網"],
-["官網後續自動 US$59.99",59.99,10503,"官網"],
-["官網手動 US$69.99",69.99,11385,"官網"],
-["官網首次自動 US$69.99",69.99,13522,"官網"],
-["官網後續自動 US$69.99",69.99,12481,"官網"]
+const $=id=>document.getElementById(id);
+const money=n=>"NT$"+n.toFixed(4);
+const localeNames=["한국어","日本語","English","繁體中文","简体中文","ภาษาไทย","Español","Bahasa Indonesia","Português","Tiếng Việt","Français","Deutsch","Italiano","Türkçe","हिंदी","Русский"];
+const KRW_TO_USD=0.000752; // 2026-11-30 indicative mid-market reference rate
+const manualData=[
+ {currency:"KRW",prices:[3300,5500,6600,9900,12900,17000,27900,37000,49900,79900,99000],base:[300,508,612,927,1220,1623,2689,3599,4899,7917,9900],bonus:[45,76,91,139,183,243,403,539,734,1187,1485]},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[872,1320,1600,2691,3170,4479,7832,9310],bonus:[130,197,239,403,475,671,1174,1396]},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[872,1320,1600,2691,3170,4479,7832,9310],bonus:[130,197,239,403,475,671,1174,1396]},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[898,1183,1593,2653,3612,4465,7813,9804],bonus:[134,177,238,397,541,669,1171,1470],memberNote:"+5%會員福利提示"},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[906,1193,1606,2675,3641,4501,7877,9884],bonus:[135,178,240,401,546,675,1181,1482]},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[882,1161,1563,2604,3544,4381,7667,9621],bonus:[132,174,234,390,531,657,1150,1443]},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[872,1320,1600,2691,3170,4479,7832,9310],bonus:[130,197,239,403,475,671,1174,1396]},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[927,1220,1623,2689,3599,4899,7917,9900],bonus:[139,183,243,403,539,734,1187,1485]},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[927,1220,1623,2689,3599,4899,7917,9900],bonus:[139,183,243,403,539,734,1187,1485]},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[927,1220,1623,2689,3599,4899,7917,9900],bonus:[139,183,243,403,539,734,1187,1485]},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[927,1220,1623,2689,3599,4899,7917,9900],bonus:[139,183,243,403,539,734,1187,1485],memberNote:"+5%會員福利提示"},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[927,1220,1623,2689,3599,4899,7917,9900],bonus:[139,183,243,403,539,734,1187,1485]},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[927,1220,1623,2689,3599,4899,7917,9900],bonus:[139,183,243,403,539,734,1187,1485]},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[927,1220,1623,2689,3599,4899,7917,9900],bonus:[139,183,243,403,539,734,1187,1485]},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[927,1220,1623,2689,3599,4899,7917,9900],bonus:[139,183,243,403,539,734,1187,1485]},
+ {currency:"USD",prices:[6.99,9.99,11.99,19.99,24.99,34.99,59.99,69.99],base:[927,1220,1623,2689,3599,4899,7917,9900],bonus:[139,183,243,403,539,734,1187,1485]}
+];
+const autoPlans=[
+ {name:"首次自動 US$69.99",price:69.99,credits:13522,kind:"首次自動"},
+ {name:"首次自動 US$59.99",price:59.99,credits:11216,kind:"首次自動"},
+ {name:"首次自動 US$34.99",price:34.99,credits:6388,kind:"首次自動"},
+ {name:"首次自動 US$24.99",price:24.99,credits:4456,kind:"首次自動"},
+ {name:"首次自動 US$19.99",price:19.99,credits:3422,kind:"首次自動"},
+ {name:"首次自動 US$11.99",price:11.99,credits:2042,kind:"首次自動"},
+ {name:"首次自動 US$9.99",price:9.99,credits:1682,kind:"首次自動"},
+ {name:"後續自動 US$69.99",price:69.99,credits:12481,kind:"後續自動"},
+ {name:"後續自動 US$59.99",price:59.99,credits:10503,kind:"後續自動"},
+ {name:"後續自動 US$34.99",price:34.99,credits:6027,kind:"後續自動"},
+ {name:"後續自動 US$24.99",price:24.99,credits:4236,kind:"後續自動"},
+ {name:"後續自動 US$19.99",price:19.99,credits:3279,kind:"後續自動"},
+ {name:"後續自動 US$11.99",price:11.99,credits:1956,kind:"後續自動"},
+ {name:"後續自動 US$9.99",price:9.99,credits:1611,kind:"後續自動"}
 ];
 const appPrices=[79,130,155,300,1090,2350];
-const appLocales=[
+const appLocaleData=[
  {name:"繁體中文",values:[330,550,660,1301,4911,10784]},
- {name:"簡體中文",values:[330,558,673,1342,5388,10890]},
+ {name:"简体中文",values:[330,558,673,1342,5388,10890]},
  {name:"日本語",values:[279,566,664,1452,4926,10241]},
  {name:"English",values:[279,566,664,1452,4926,10241]},
  {name:"한국어",values:[332,555,665,1312,4951,10872]},
- {name:"ไทย",values:[323,540,646,1277,4819,10583]},
+ {name:"ภาษาไทย",values:[323,540,646,1277,4819,10583]},
  {name:"Español",values:[279,566,664,1452,4926,10241]},
  {name:"Bahasa Indonesia",values:[330,558,673,1342,5388,10890]},
  {name:"Português",values:[330,558,673,1342,5388,10890]},
@@ -179,87 +173,66 @@ const appLocales=[
  {name:"Deutsch",values:[330,558,673,1342,5388,10890]},
  {name:"Italiano",values:[330,558,673,1342,5388,10890]},
  {name:"Türkçe",values:[330,558,673,1342,5388,10890]},
- {name:"हिन्दी",values:[330,558,673,1342,5388,10890]}
+ {name:"हिंदी",values:[330,558,673,1342,5388,10890]},
+ {name:"Русский",values:null}
 ];
-const $=id=>document.getElementById(id);
-const money=n=>"NT$"+n.toFixed(4);
+const appLocaleMap=Object.fromEntries(appLocaleData.map(x=>[x.name,x]));
+const appLocaleAliases={"ภาษาไทย":"ไทย","हिंदी":"हिन्दी"};
+const appLocales=localeNames.map(name=>appLocaleMap[appLocaleAliases[name]||name]||{name,values:null});
+
 function values(){return {rate:Math.max(0,Number($("rate").value)||0),fee:(Number($("fee").value)||0)/100}}
-function calc(p,v,mode="market"){
- const isOfficial=p[3]==="官網";
- const fx=v.rate*(1+v.fee);
- const cost=isOfficial?p[1]*fx:p[1];
- const credits=p[2];
- return {name:p[0],cost,credits,unit:cost/credits,price:p[1],type:p[3]};
+function manualPlans(index,v){
+ const d=manualData[index],fx=v.rate*(1+v.fee);
+ return d.prices.map((rawPrice,i)=>{
+   const priceUSD=d.currency==="KRW"?rawPrice*KRW_TO_USD:rawPrice;
+   return {name:d.currency==="KRW"?`₩${rawPrice.toLocaleString("en-US")}（約 US$${priceUSD.toFixed(2)}）`:`US$${priceUSD.toFixed(2)}`,
+     price:priceUSD,originalPrice:rawPrice,credits:d.base[i]+d.bonus[i],base:d.base[i],bonus:d.bonus[i],
+     unit:(priceUSD*fx)/(d.base[i]+d.bonus[i]),currency:"USD",kind:"手動網頁"};
+ });
 }
+function autoRank(v){const fx=v.rate*(1+v.fee);return autoPlans.map(x=>({...x,unit:x.price*fx/x.credits,currency:"USD"})).sort((a,b)=>a.unit-b.unit)}
+function appRank(index){const d=appLocales[index];if(!d.values)return [];return appPrices.map((price,i)=>({name:"NT$"+price.toLocaleString("en-US"),price,credits:d.values[i],unit:price/d.values[i],currency:"TWD",kind:"APP"})).sort((a,b)=>a.unit-b.unit)}
+function fmtMoney(x){return x.currency==="KRW"?"₩"+x.price.toLocaleString("en-US"):"US$"+x.price.toFixed(2)}
+function card(x,i,web=true){const cost=x.currency==="KRW"?"成本暫不換算（韓元）":money(x.unit)+"/醬";return `<div class="rank-item ${i===0?"best":""}"><div class="rank-head"><span>${i+1}. ${x.name}</span>${i===0?'<span class="rank-badge">最低成本</span>':""}</div><div class="rank-cost">${cost}</div><div class="rank-meta">${x.credits.toLocaleString("en-US")} 果醬${x.base?`（基本 ${x.base.toLocaleString("en-US")}＋獎勵 ${x.bonus.toLocaleString("en-US")}）`:""}${x.kind?`｜${x.kind}`:""}</div></div>`}
 function render(){
- const v=values();
- const webMarket=official.map(p=>calc(p,v,"market")).sort((a,b)=>a.unit-b.unit);
- const localeIndex=Number($("appLocale").value||0);
- const selectedLocale=appLocales[localeIndex]||appLocales[0];
- const selectedApp=appPrices.map((price,i)=>({price,credits:selectedLocale.values[i],base:Math.round(selectedLocale.values[i]/1.1),bonus:selectedLocale.values[i]-Math.round(selectedLocale.values[i]/1.1),unit:price/selectedLocale.values[i]}));
- const allLocaleRows=appLocales.map(locale=>({name:locale.name,credits:locale.values[appPrices.indexOf(Number($("appTier").value))],price:Number($("appTier").value)})).sort((a,b)=>b.credits-a.credits);
- $("effective").textContent=(v.rate*(1+v.fee)).toFixed(4)+" TWD/USD";
- const webBest=webMarket[0];
- const appBest=[...appLocales.flatMap(locale=>appPrices.map((price,i)=>({name:locale.name,price,credits:locale.values[i],unit:price/locale.values[i]})))].sort((a,b)=>a.unit-b.unit)[0];
- $("bestcost").textContent=money(webBest.unit);
- $("appBestCost").textContent=money(appBest.unit);
- const gap=Math.abs(webBest.unit-appBest.unit);
- const cheaperPct=(Math.max(webBest.unit,appBest.unit)>0)
-   ? gap/Math.max(webBest.unit,appBest.unit)*100 : 0;
- const guide=$("buyingGuide");
- $("buyWebCost").textContent=money(webBest.unit)+"/醬";
- $("buyWebPlan").textContent=webBest.name.replace("官網","").trim();
- $("buyWebDetail").textContent=`${Math.round(webBest.credits).toLocaleString("en-US")} 果醬｜估算總價 NT$${webBest.cost.toFixed(2)}`;
- $("buyAppCost").textContent=money(appBest.unit)+"/醬";
- $("buyAppPlan").textContent=`${appBest.name}｜NT$${appBest.price.toLocaleString("en-US")}`;
- $("buyAppDetail").textContent=`${appBest.credits.toLocaleString("en-US")} 果醬｜固定台幣`;
- if(cheaperPct<0.5){
-   guide.className="panel buying-guide tie";
-   $("buyingVerdict").textContent="官網與 APP 價格差不多";
-   $("buyingReason").textContent=`兩邊最低每醬成本只差 ${money(gap)}，差距約 ${cheaperPct.toFixed(2)}%。`;
-   $("buyingSaving").textContent="可以依付款方便程度選擇，不必特地切換平台。";
- }else if(appBest.unit<webBest.unit){
-   guide.className="panel buying-guide";
-   $("buyingVerdict").textContent="📱 建議去 APP 儲值";
-   $("buyingReason").textContent=`APP 的最低每醬成本比官網低 ${cheaperPct.toFixed(2)}%。`;
-   $("buyingSaving").textContent=`每 1 果醬約省 ${money(webBest.unit-appBest.unit)}；優先選擇上方 APP 推薦語言與方案。`;
- }else{
-   guide.className="panel buying-guide web";
-   $("buyingVerdict").textContent="🌐 建議去官網儲值";
-   $("buyingReason").textContent=`官網的最低每醬成本比 APP 低 ${cheaperPct.toFixed(2)}%。`;
-   $("buyingSaving").textContent=`每 1 果醬約省 ${money(appBest.unit-webBest.unit)}；優先選擇上方官網推薦方案。`;
- }
-
- const renderWebGroup=(items)=>items.map(x=>{
-  const isBest=x.name===webBest.name;
-  return `<tr class="${isBest?'best':''}"><td>US$${x.price.toFixed(2)}<br><span class="small">${Math.round(x.credits).toLocaleString("en-US")} 醬</span>${isBest?'<br><span class="pill">推薦</span>':''}</td><td>${money(x.unit)}</td></tr>`;
- }).join("");
- $("webManualResults").innerHTML=renderWebGroup(webMarket.filter(x=>x.name.includes("手動")));
- $("webAutoResults").innerHTML=renderWebGroup(webMarket.filter(x=>x.name.includes("首次")||x.name.includes("後續")));
-
- $("appLocaleName").textContent=selectedLocale.name;
- const selectedBest=[...selectedApp].sort((a,b)=>a.unit-b.unit)[0];
- $("appLocaleBest").textContent=money(selectedBest.unit)+"/醬";
- $("appResults").innerHTML=selectedApp.map((x,i)=>`<tr class="${x.price===selectedBest.price?'best':''}"><td>NT$${x.price.toLocaleString("en-US")}</td><td>${x.credits.toLocaleString("en-US")} 醬</td><td>${x.base.toLocaleString("en-US")}</td><td>${x.bonus.toLocaleString("en-US")}</td><td>${money(x.unit)}</td></tr>`).join("");
- const tierPrice=Number($("appTier").value);
- const tierIndex=appPrices.indexOf(tierPrice);
- const tierWinner=allLocaleRows[0];
- $("appTierBest").textContent=tierWinner.name;
- $("appTierBestDetail").textContent=`NT$${tierPrice.toLocaleString("en-US")}｜${tierWinner.credits.toLocaleString("en-US")} 醬｜${money(tierPrice/tierWinner.credits)}/醬`;
- $("appLocaleCompare").innerHTML=allLocaleRows.map((x,i)=>`<tr class="${i===0?'best':''}"><td>${x.name}${i===0?' <span class="pill">最多果醬</span>':''}</td><td>NT$${tierPrice.toLocaleString("en-US")}</td><td>${x.credits.toLocaleString("en-US")} 醬</td><td>${money(tierPrice/x.credits)}</td></tr>`).join("");
-
- const bestApp=appBest;
- const thresholdRows=(items)=>items.map(p=>{
-  const threshold=bestApp.unit*p.credits/(p.price*(1+v.fee));
-  return `<tr><td>${p.name.replace("官網","").replace("US$","$")}</td><td>${threshold.toFixed(3)}</td></tr>`;
- }).join("");
- $("thresholdAuto").innerHTML=thresholdRows(webMarket.filter(x=>x.name.includes("首次")||x.name.includes("後續")));
- $("thresholdManual").innerHTML=thresholdRows(webMarket.filter(x=>x.name.includes("手動")));
- $("thresholdAppSummary").innerHTML=`目前最低方案：<b>${bestApp.name}</b><br>果醬數：${Math.round(bestApp.credits).toLocaleString("en-US")} 醬<br>總價：NT$${bestApp.price.toFixed(2)}<br>每醬成本：<b>${money(bestApp.unit)}</b>`;
+ const v=values(),idx=Number($("localeSelect").value||0),d=manualData[idx];
+ const manual=manualPlans(idx,v).sort((a,b)=>a.unit-b.unit);
+ const auto=autoRank(v),app=appRank(idx);
+ $("manualCurrencyNote").textContent=d.currency==="KRW"?`韓元價格先依參考匯率換算美元（1 KRW ≈ US$${KRW_TO_USD.toFixed(6)}），再依 USD/TWD ${v.rate.toFixed(4)} 與官網刷卡手續費 ${(v.fee*100).toFixed(2)}% 換算台幣成本。`:`美元計價；依市場匯率 ${v.rate.toFixed(4)} 及官網刷卡手續費 ${(v.fee*100).toFixed(2)}% 換算。`;
+ $("manualTop3").innerHTML=manual.slice(0,3).map(card).join("");
+ $("autoTop3").innerHTML=auto.slice(0,3).map(card).join("");
+ $("appTop3").innerHTML=app.length?app.slice(0,3).map(card).join():'<div class="rank-item">此語言的 APP 方案資料尚未提供，暫不估算。</div>';
+ $("localeNote").textContent=`目前語言：${localeNames[idx]}。${d.memberNote||""} 會員額外福利提示不重複加進截圖顯示的果醬數。`;
+ const fx=v.rate*(1+v.fee);
+ const allManual=manualData.flatMap((md,i)=>md.prices.map((rawPrice,j)=>{
+   const price=md.currency==="KRW"?rawPrice*KRW_TO_USD:rawPrice;
+   return {name:md.currency==="KRW"?`₩${rawPrice.toLocaleString("en-US")}（約 US$${price.toFixed(2)}）`:`US$${price.toFixed(2)}`,
+     price,credits:md.base[j]+md.bonus[j],unit:price*fx/(md.base[j]+md.bonus[j]),currency:"USD",locale:localeNames[i]};
+ }));
+ const bestManual=allManual.sort((a,b)=>a.unit-b.unit)[0];
+ const bestAuto=auto[0];
+ const allApps=appLocales.flatMap(al=>al.values?appPrices.map((price,j)=>({
+   name:"NT$"+price.toLocaleString("en-US"),price,credits:al.values[j],
+   unit:price/al.values[j],currency:"TWD",locale:al.name
+ })):[]);
+ const bestApp=allApps.sort((a,b)=>a.unit-b.unit)[0];
+ const bestWebsite=[...allManual,...auto].sort((a,b)=>a.unit-b.unit)[0];
+ $("guideManualCost").textContent=bestManual?money(bestManual.unit)+"/醬":"—";
+ $("guideManualDetail").textContent=bestManual?`${bestManual.locale}｜${bestManual.name}｜${bestManual.credits.toLocaleString("en-US")} 果醬`:"—";
+ $("guideAutoCost").textContent=bestAuto?money(bestAuto.unit)+"/醬":"—";
+ $("guideAutoDetail").textContent=bestAuto?`${bestAuto.name}｜${bestAuto.credits.toLocaleString("en-US")} 果醬`:"—";
+ $("guideAppCost").textContent=bestApp?money(bestApp.unit)+"/醬":"—";
+ $("guideAppDetail").textContent=bestApp?`${bestApp.locale}｜${bestApp.name}｜${bestApp.credits.toLocaleString("en-US")} 果醬`:"—";
+ if(bestManual&&bestAuto&&bestApp){
+   const winner=[{name:"網頁手動",unit:bestManual.unit,locale:bestManual.locale,plan:bestManual.name},
+                 {name:"網頁自動",unit:bestAuto.unit,locale:"共通方案",plan:bestAuto.name},
+                 {name:"APP",unit:bestApp.unit,locale:bestApp.locale,plan:bestApp.name}].sort((a,b)=>a.unit-b.unit)[0];
+   $("guideVerdict").textContent=`目前最低每醬成本：${winner.name}｜${winner.locale}｜${winner.plan}。`;
+ } else $("guideVerdict").textContent="部分語言的 APP 資料尚未提供，總覽會以已提供的語言資料比較。";
 }
 ["rate","fee"].forEach(id=>$(id).addEventListener("input",render));
-["appLocale","appTier"].forEach(id=>$(id).addEventListener("change",render));
-$("reset").addEventListener("click",()=>{$("rate").value="32.5";$("fee").value="1.5";$("status").textContent="已重設網頁版匯率與手續費。APP 固定台幣價格不受影響。";render()});
+$("localeSelect").addEventListener("change",render);
+$("reset").addEventListener("click",()=>{$("rate").value="32.5";$("fee").value="1.5";$("status").textContent="已重設網頁版匯率與手續費。";render()});
 async function fetchRateFrom(url, parser){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),10000);
@@ -324,8 +297,9 @@ async function refreshRate(){
  }
 }
 $("refresh").addEventListener("click",refreshRate);
-$("appLocale").innerHTML=appLocales.map((x,i)=>`<option value="${i}">${x.name}</option>`).join("");
-$("appLocale").value="1";
+
+$("localeSelect").innerHTML=localeNames.map((x,i)=>`<option value="${i}">${x}</option>`).join("");
+$("localeSelect").value="3";
 render();
 refreshRate();
 </script></body></html>
