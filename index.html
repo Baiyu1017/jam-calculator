@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7755 果醬儲值成本計算器</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#293b49;background:#f2f8fc}
+*{box-sizing:border-box}body{margin:0;padding:24px 14px 40px}.wrap{max-width:1050px;margin:auto}
+h1{font-size:clamp(25px,4vw,34px);margin:0 0 6px;color:#45677f}
+.sub{color:#738795;margin:0 0 22px}.panel{background:white;border:1px solid #d9e8f1;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #5a30300a}
+h2{font-size:19px;margin:0 0 14px;color:#52758d}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+label{font-size:13px;color:#718694;display:block;margin-bottom:6px}
+input,select{width:100%;border:1px solid #cbdfea;border-radius:9px;padding:10px;font-size:16px;color:#3e3335;background:#fff}
+button{border:0;border-radius:9px;background:#5d8eae;color:#fff;padding:10px 14px;font-weight:650;cursor:pointer}
+button.secondary{background:#e4f0f7;color:#46677d}
+.subheading{font-size:15px;color:#52758d;margin:18px 0 9px}.app-controls{margin-bottom:14px}
+.small{font-size:12px;color:#748894;margin-top:8px;line-height:1.55}
+.status{font-size:13px;margin-top:8px;color:#56806b}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:14px}
+.kpi{background:#f0f7fb;border-radius:11px;padding:12px} .kpi.recommend{background:#e8f5eb;border:1px solid #c9e6d0} .kpi.recommend b{color:#2f7548;font-weight:850} .kpi.recommend .small{color:#527d60;font-weight:650}.kpi b{display:block;font-size:21px;color:#456d87;margin-top:4px}
+ .threshold-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.threshold-card{min-width:0}
+.threshold-card h3{font-size:15px;color:#52758d;margin:0 0 9px}
+.threshold-card table{min-width:0;font-size:12px}
+.threshold-card th,.threshold-card td{white-space:normal;padding:8px 6px}
+.threshold-app-note{background:#eef6fa;border-radius:10px;padding:10px;font-size:13px;line-height:1.55;color:#627b8a;margin-bottom:8px}
+ .web-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.web-column{min-width:0}
+.web-column h3{font-size:16px;color:#52758d;margin:0 0 9px}
+.web-column table{min-width:0;font-size:12px}
+.web-column th,.web-column td{white-space:normal;padding:8px 6px}
+@media(max-width:850px){.threshold-grid{grid-template-columns:1fr}} @media(max-width:720px){.web-columns{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:650px}th,td{padding:10px 9px;border-bottom:1px solid #e2edf3;text-align:right;white-space:nowrap}th{background:#eaf3f8;color:#4f7085;font-weight:650}th:first-child,td:first-child{text-align:left}
+.tablewrap{overflow-x:auto;border:1px solid #dfebf2;border-radius:10px}
+tr.best{background:#eaf6ee}tr.best td:last-child{font-weight:800;color:#3d8055}
+.pill{display:inline-block;border-radius:99px;background:#f1e7e8;padding:3px 8px;font-size:11px;color:#52758d}
+.note{font-size:13px;line-height:1.65;color:#6d808c}
+@media(max-width:600px){body{padding:18px 10px}.panel{padding:14px}th,td{padding:8px 7px;font-size:12px}}
+</style>
+</head>
+<body><div class="wrap">
+<h1>卿卿我我｜果醬儲值成本計算器</h1>
+<p class="sub">匯率只影響網頁版；APP 以固定台幣價格比較不同語言版本的果醬數。</p>
+
+<section class="panel">
+<h2>匯率與手續費設定</h2>
+<div class="controls">
+ <div><label for="rate">市場 USD/TWD 匯率</label><input id="rate" type="number" min="0" step="0.0001" value="32.5"></div>
+ <div><label for="fee">官網刷卡手續費（%）</label><input id="fee" type="number" min="0" step="0.1" value="1.5"></div>
+ <div><label for="actualRate">信用卡實際 USD/TWD 匯率</label><input id="actualRate" type="number" min="0" step="0.0001" placeholder="輸入帳單或銀行實際匯率"></div>
+ <div><label for="member">官網額外回饋（%）</label><input id="member" type="number" min="0" step="1" value="0"></div>
+ <div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap">
+  <button id="refresh">更新即時匯率</button><button class="secondary" id="reset">重設數值</button>
+ </div>
+</div>
+<div class="status" id="status">尚未取得即時匯率；可先手動輸入匯率。</div>
+<div class="small">即時匯率採公開匯率資料作估算；實際信用卡入帳匯率、海外交易費及銀行計價日可能不同。你可以直接改匯率欄位，表格會立即重算。</div>
+<div class="kpis">
+ <div class="kpi"><span class="small">市場估算匯率（含刷卡手續費）</span><b id="effective">—</b></div>
+ <div class="kpi"><span class="small">網頁版最低每醬成本</span><b id="bestcost">—</b></div>
+ <div class="kpi"><span class="small">APP 固定台幣最低每醬成本</span><b id="appBestCost">—</b></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>推薦購買項目</h2>
+<div class="kpis">
+ <div class="kpi recommend"><span class="small">網頁版｜推薦方案</span><b id="recommendWeb">—</b><span class="small" id="recommendWebDetail">依目前匯率計算</span></div>
+ <div class="kpi recommend"><span class="small">APP 版｜推薦方案</span><b id="recommendApp">—</b><span class="small" id="recommendAppDetail">依目前匯率計算</span></div>
+</div>
+<p class="small">網頁版與 APP 版分開推薦，不混合排名。各自依目前設定的匯率與刷卡手續費，挑選該平台每醬成本最低的方案。</p>
+</section>
+
+<section class="panel">
+<h2>網頁版｜官網儲值方案</h2>
+<div class="web-columns">
+ <div class="web-column">
+  <h3>手動儲值</h3>
+  <div class="tablewrap"><table><thead><tr><th>價格／果醬數</th><th>市場每醬</th><th>實際每醬</th></tr></thead><tbody id="webManualResults"></tbody></table></div>
+ </div>
+ <div class="web-column">
+  <h3>自動儲值</h3><p class="small">首次儲值獎勵 2 倍適用中；果醬數＝基礎果醬＋獎勵果醬</p>
+  <div class="tablewrap"><table><thead><tr><th>價格／果醬數</th><th>市場每醬</th><th>實際每醬</th></tr></thead><tbody id="webAutoResults"></tbody></table></div>
+ </div>
+</div>
+<p class="small">網頁版分為手動儲值與自動儲值，左右並列；自動儲值採用你最新提供的官網截圖，首次自動儲值依「基礎果醬＋獎勵果醬」合計，並保留首次獎勵 2 倍提示。手機窄螢幕會自動上下排列。</p>
+</section>
+
+<section class="panel">
+<h2>APP 版｜語言切換比較（固定台幣，不受匯率影響）</h2>
+<div class="controls app-controls">
+ <div><label for="appLocale">選擇 APP 語言版本</label><select id="appLocale"></select></div>
+ <div><label for="appTier">跨語言比較儲值金額</label><select id="appTier"><option value="1090">NT$1,090</option><option value="300">NT$300</option><option value="79">NT$79</option><option value="130">NT$130</option><option value="155">NT$155</option><option value="2350">NT$2,350</option></select></div>
+</div>
+<div class="kpis">
+ <div class="kpi"><span class="small">目前選擇的語言</span><b id="appLocaleName">—</b></div>
+ <div class="kpi"><span class="small">此語言最低每醬成本</span><b id="appLocaleBest">—</b></div>
+ <div class="kpi recommend"><span class="small">相同金額最多果醬</span><b id="appTierBest">—</b><span class="small" id="appTierBestDetail">跨語言比較</span></div>
+</div>
+<h3 class="subheading">目前語言｜完整方案成本</h3>
+<div class="tablewrap"><table><thead><tr><th>付款金額</th><th>果醬總數（含 +10%）</th><th>基礎果醬</th><th>會員贈送</th><th>每醬成本</th></tr></thead><tbody id="appResults"></tbody></table></div>
+<h3 class="subheading">相同付款金額｜不同語言比較</h3>
+<div class="tablewrap"><table><thead><tr><th>語言版本</th><th>付款金額</th><th>果醬總數（含 +10%）</th><th>每醬成本</th></tr></thead><tbody id="appLocaleCompare"></tbody></table></div>
+<p class="small">APP 價格直接以截圖中的新台幣金額計算，不套用美元匯率或官網刷卡手續費。果醬總數採截圖顯示的含通用會員 +10% 數字；基礎數與贈送數僅作拆解參考，計算成本以總數為準。</p>
+</section>
+
+<section class="panel">
+<h2>匯率臨界點｜什麼時候 App 比官網划算？</h2>
+<div class="threshold-grid">
+ <div class="threshold-card">
+  <h3>網頁自動儲值</h3>
+  <div class="tablewrap"><table><thead><tr><th>官網方案</th><th>臨界匯率</th></tr></thead><tbody id="thresholdAuto"></tbody></table></div>
+ </div>
+ <div class="threshold-card">
+  <h3>網頁手動儲值</h3>
+  <div class="tablewrap"><table><thead><tr><th>官網方案</th><th>臨界匯率</th></tr></thead><tbody id="thresholdManual"></tbody></table></div>
+ </div>
+ <div class="threshold-card">
+  <h3>APP 版</h3>
+  <div class="threshold-app-note">以目前 APP 最低每醬成本作為比較基準，分別顯示網頁方案需要低於的匯率門檻。</div>
+  <div class="small" id="thresholdAppSummary">—</div>
+ </div>
+</div>
+<p class="note">APP 價格固定以新台幣計價，不參與匯率換算；此處只把各語言版本中最低的 APP 每醬成本當作固定比較基準，反推官網方案的匯率臨界點。調整匯率只會改變網頁版結果，不會改變 APP 成本。</p>
+</section>
+<p class="note">會員回饋計算基準：網頁手動方案依原始整理圖的果醬數；網頁自動方案依最新截圖將基礎果醬與獎勵果醬相加，首次自動另有「獎勵 2 倍適用」提示；APP 各語言方案採截圖顯示的含通用會員 +10% 總數。APP 固定台幣，不套用美元匯率或官網刷卡手續費。</p>
+</div>
+<script>
+const official=[
+["官網手動 US$6.99",6.99,1066,"官網"],
+["官網手動 US$9.99",9.99,1518,"官網"],
+["官網首次自動 US$9.99",9.99,1682,"官網"],
+["官網後續自動 US$9.99",9.99,1611,"官網"],
+["官網手動 US$11.99",11.99,1866,"官網"],
+["官網首次自動 US$11.99",11.99,2042,"官網"],
+["官網後續自動 US$11.99",11.99,1956,"官網"],
+["官網手動 US$19.99",19.99,3094,"官網"],
+["官網首次自動 US$19.99",19.99,3422,"官網"],
+["官網後續自動 US$19.99",19.99,3279,"官網"],
+["官網手動 US$24.99",24.99,4187,"官網"],
+["官網首次自動 US$24.99",24.99,4456,"官網"],
+["官網後續自動 US$24.99",24.99,4236,"官網"],
+["官網手動 US$34.99",34.99,5633,"官網"],
+["官網首次自動 US$34.99",34.99,6388,"官網"],
+["官網後續自動 US$34.99",34.99,6027,"官網"],
+["官網手動 US$59.99",59.99,9104,"官網"],
+["官網首次自動 US$59.99",59.99,11216,"官網"],
+["官網後續自動 US$59.99",59.99,10503,"官網"],
+["官網手動 US$69.99",69.99,11385,"官網"],
+["官網首次自動 US$69.99",69.99,13522,"官網"],
+["官網後續自動 US$69.99",69.99,12481,"官網"]
+];
+const appPrices=[79,130,155,300,1090,2350];
+const appLocales=[
+ {name:"繁體中文",values:[330,550,660,1301,4911,10784]},
+ {name:"簡體中文",values:[330,558,673,1342,5388,10890]},
+ {name:"日本語",values:[279,566,664,1452,4926,10241]},
+ {name:"English",values:[279,566,664,1452,4926,10241]},
+ {name:"한국어",values:[332,555,665,1312,4951,10872]},
+ {name:"ไทย",values:[323,540,646,1277,4819,10583]},
+ {name:"Español",values:[279,566,664,1452,4926,10241]},
+ {name:"Bahasa Indonesia",values:[330,558,673,1342,5388,10890]},
+ {name:"Português",values:[330,558,673,1342,5388,10890]},
+ {name:"Tiếng Việt",values:[330,558,673,1342,5388,10890]},
+ {name:"Français",values:[330,558,673,1342,5388,10890]},
+ {name:"Deutsch",values:[330,558,673,1342,5388,10890]},
+ {name:"Italiano",values:[330,558,673,1342,5388,10890]},
+ {name:"Türkçe",values:[330,558,673,1342,5388,10890]},
+ {name:"हिन्दी",values:[330,558,673,1342,5388,10890]}
+];
+const $=id=>document.getElementById(id);
+const money=n=>"NT$"+n.toFixed(4);
+function values(){return {rate:Math.max(0,Number($("rate").value)||0),fee:(Number($("fee").value)||0)/100,actualRate:Math.max(0,Number($("actualRate").value)||0),member:(Number($("member").value)||0)/100}}
+function calc(p,v,mode="market"){
+ const isOfficial=p[3]==="官網";
+ const fx=mode==="actual"&&v.actualRate>0?v.actualRate:v.rate*(1+v.fee);
+ const cost=isOfficial?p[1]*fx:p[1];
+ const credits=p[2]*(isOfficial?1+v.member:1);
+ return {name:p[0],cost,credits,unit:cost/credits,price:p[1],type:p[3]};
+}
+function render(){
+ const v=values();
+ const webMarket=official.map(p=>calc(p,v,"market")).sort((a,b)=>a.unit-b.unit);
+ const localeIndex=Number($("appLocale").value||0);
+ const selectedLocale=appLocales[localeIndex]||appLocales[0];
+ const selectedApp=appPrices.map((price,i)=>({price,credits:selectedLocale.values[i],base:Math.round(selectedLocale.values[i]/1.1),bonus:selectedLocale.values[i]-Math.round(selectedLocale.values[i]/1.1),unit:price/selectedLocale.values[i]}));
+ const allLocaleRows=appLocales.map(locale=>({name:locale.name,credits:locale.values[appPrices.indexOf(Number($("appTier").value))],price:Number($("appTier").value)})).sort((a,b)=>b.credits-a.credits);
+ const hasActual=v.actualRate>0;
+ const webActual=official.map(p=>calc(p,v,"actual")).sort((a,b)=>a.unit-b.unit);
+ $("effective").textContent=(v.rate*(1+v.fee)).toFixed(4)+" TWD/USD";
+ const webBest=webMarket[0];
+ const appBest=[...appLocales.flatMap(locale=>appPrices.map((price,i)=>({name:locale.name,price,credits:locale.values[i],unit:price/locale.values[i]})))].sort((a,b)=>a.unit-b.unit)[0];
+ $("bestcost").textContent=money(webBest.unit);
+ $("appBestCost").textContent=money(appBest.unit);
+ $("recommendWeb").textContent=webBest.name.replace("官網","").trim();
+ $("recommendWebDetail").textContent=`${webBest.credits.toLocaleString("en-US")} 醬｜總價 NT$${webBest.cost.toFixed(2)}｜${money(webBest.unit)}/醬`;
+ $("recommendApp").textContent=appBest.name+"｜NT$"+appBest.price.toLocaleString("en-US");
+ $("recommendAppDetail").textContent=`${appBest.credits.toLocaleString("en-US")} 醬｜固定台幣｜${money(appBest.unit)}/醬`;
+
+ const renderWebGroup=(items)=>items.map(x=>{
+  const a=calc(official.find(p=>p[0]===x.name),v,"actual");
+  const isBest=x.name===webBest.name;
+  return `<tr class="${isBest?'best':''}"><td>US$${x.price.toFixed(2)}<br><span class="small">${Math.round(x.credits).toLocaleString("en-US")} 醬</span>${isBest?'<br><span class="pill">推薦</span>':''}</td><td>${money(x.unit)}</td><td>${hasActual?money(a.unit):"—"}</td></tr>`;
+ }).join("");
+ $("webManualResults").innerHTML=renderWebGroup(webMarket.filter(x=>x.name.includes("手動")));
+ $("webAutoResults").innerHTML=renderWebGroup(webMarket.filter(x=>x.name.includes("首次")||x.name.includes("後續")));
+
+ $("appLocaleName").textContent=selectedLocale.name;
+ const selectedBest=[...selectedApp].sort((a,b)=>a.unit-b.unit)[0];
+ $("appLocaleBest").textContent=money(selectedBest.unit)+"/醬";
+ $("appResults").innerHTML=selectedApp.map((x,i)=>`<tr class="${x.price===selectedBest.price?'best':''}"><td>NT$${x.price.toLocaleString("en-US")}</td><td>${x.credits.toLocaleString("en-US")} 醬</td><td>${x.base.toLocaleString("en-US")}</td><td>${x.bonus.toLocaleString("en-US")}</td><td>${money(x.unit)}</td></tr>`).join("");
+ const tierPrice=Number($("appTier").value);
+ const tierIndex=appPrices.indexOf(tierPrice);
+ const tierWinner=allLocaleRows[0];
+ $("appTierBest").textContent=tierWinner.name;
+ $("appTierBestDetail").textContent=`NT$${tierPrice.toLocaleString("en-US")}｜${tierWinner.credits.toLocaleString("en-US")} 醬｜${money(tierPrice/tierWinner.credits)}/醬`;
+ $("appLocaleCompare").innerHTML=allLocaleRows.map((x,i)=>`<tr class="${i===0?'best':''}"><td>${x.name}${i===0?' <span class="pill">最多果醬</span>':''}</td><td>NT$${tierPrice.toLocaleString("en-US")}</td><td>${x.credits.toLocaleString("en-US")} 醬</td><td>${money(tierPrice/x.credits)}</td></tr>`).join("");
+
+ const bestApp=appBest;
+ const thresholdRows=(items)=>items.map(p=>{
+  const threshold=bestApp.unit*p.credits/(p.price*(1+v.fee));
+  return `<tr><td>${p.name.replace("官網","").replace("US$","$")}</td><td>${threshold.toFixed(3)}</td></tr>`;
+ }).join("");
+ $("thresholdAuto").innerHTML=thresholdRows(webMarket.filter(x=>x.name.includes("首次")||x.name.includes("後續")));
+ $("thresholdManual").innerHTML=thresholdRows(webMarket.filter(x=>x.name.includes("手動")));
+ $("thresholdAppSummary").innerHTML=`目前最低方案：<b>${bestApp.name}</b><br>果醬數：${Math.round(bestApp.credits).toLocaleString("en-US")} 醬<br>總價：NT$${bestApp.cost.toFixed(2)}<br>每醬成本：<b>${money(bestApp.unit)}</b>`;
+}
+["rate","fee","actualRate","member"].forEach(id=>$(id).addEventListener("input",render));
+["appLocale","appTier"].forEach(id=>$(id).addEventListener("change",render));
+$("reset").addEventListener("click",()=>{$("rate").value="32.5";$("fee").value="1.5";$("actualRate").value="";$("member").value="0";$("status").textContent="已重設網頁版匯率與手續費。APP 固定台幣價格不受影響。";render()});
+async function refreshRate(){
+ $("status").textContent="正在取得最新 USD/TWD 匯率…";
+ try{
+  const r=await fetch("https://open.er-api.com/v6/latest/USD",{cache:"no-store"});
+  if(!r.ok)throw new Error("匯率服務暫時無法連線");
+  const d=await r.json();const rate=d&&d.rates&&d.rates.TWD;
+  if(!rate)throw new Error("回傳資料沒有 TWD 匯率");
+  $("rate").value=Number(rate).toFixed(4);
+  $("status").textContent=`匯率已更新：1 USD = ${Number(rate).toFixed(4)} TWD（資料日期：${d.time_last_update_utc||"未提供"}）。`;
+  render();
+ }catch(e){$("status").textContent="無法自動取得匯率："+e.message+"。請手動輸入目前匯率，仍可正常計算。"}
+}
+$("refresh").addEventListener("click",refreshRate);
+$("appLocale").innerHTML=appLocales.map((x,i)=>`<option value="${i}">${x.name}</option>`).join("");
+$("appLocale").value="1";
+render();
+refreshRate();
+</script></body></html>
